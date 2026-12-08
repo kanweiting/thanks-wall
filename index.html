@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Offsite Dinner · Thank-You Wall</title>
+<style>
+  :root{
+    --bg:#0f1222; --card:#1a1f38; --card2:#232a4a; --text:#f2f3f8; --muted:#a3a8c3;
+    --accent:#ff9f43; --accent2:#7c5cff; --ok:#2ecc71; --err:#ff5c5c; --line:#2e3560;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
+    background:radial-gradient(1200px 600px at 10% -10%,#2a1f5a 0,transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 16px 80px}
+  header{text-align:center;margin:12px 0 24px}
+  header .badge{display:inline-block;font-size:12px;letter-spacing:.08em;color:var(--accent);border:1px solid var(--accent);
+    border-radius:999px;padding:4px 12px;margin-bottom:12px}
+  h1{font-size:28px;margin:0 0 8px}
+  header p{color:var(--muted);margin:0;line-height:1.7}
+  header p b{color:var(--text)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card .hint{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+  .search,.sign{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:15px}
+  .search{margin-bottom:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .grp{flex-basis:100%;font-size:12px;color:var(--muted);letter-spacing:.04em;margin-top:10px}
+  .grp:first-child{margin-top:0}
+  .chip{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;
+    user-select:none;transition:all .15s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip:hover{border-color:var(--accent2)}
+  .chip.on{background:var(--accent2);border-color:var(--accent2);font-weight:600}
+  .chip.done{opacity:.55}
+  .chip.done::after{content:" ✓"}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:12px}
+  .to{font-size:14px;margin-bottom:8px;color:var(--muted)}
+  .to b{color:var(--text)}
+  textarea{width:100%;min-height:120px;resize:vertical;padding:12px;border-radius:10px;border:1px solid var(--line);
+    background:#151a30;color:var(--text);font-size:15px;font-family:inherit;line-height:1.6}
+  textarea:disabled{opacity:.5}
+  .count{text-align:right;font-size:12px;color:var(--muted);margin-top:4px}
+  .optional{display:inline-block;font-size:11px;font-weight:600;color:#1a1020;background:#ffd166;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+  .sign-note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;
+    background:linear-gradient(90deg,var(--accent),#ff6b6b);color:#1a1020}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
+  .anon{text-align:center;font-size:13px;color:var(--muted);margin:12px 0}
+  .tally{text-align:center;font-size:14px;color:var(--accent);margin:0 0 16px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--err);color:#fff;padding:12px 18px;
+    border-radius:10px;font-weight:600;display:none;z-index:9}
+  .done{text-align:center;padding:36px 20px}
+  .done .big{font-size:56px}
+  .done .btn{margin-top:12px}
+  .hidden{display:none!important}
+  .mock{font-size:12px;color:#1a1020;background:#ffd166;padding:6px 10px;border-radius:8px;text-align:center;margin-bottom:16px}
+  @media (max-width:480px){h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mock hidden" id="mock">MOCK 模式：尚未設定 ENDPOINT，資料只存在這台瀏覽器</div>
+
+  <section id="view-form">
+    <header>
+      <div class="badge">OFFSITE DINNER 2026</div>
+      <h1>Thank-You Wall 🙏</h1>
+      <p>今年有誰幫過你、讓你覺得「還好有你」？<br>
+         一則寫給一個人，<b>想謝幾個人就寫幾則，越多越好！</b><br>
+         晚宴上會有<b>小驚喜</b> 🎁</p>
+    </header>
+
+    <p class="tally hidden" id="tally"></p>
+
+    <div class="card">
+      <h2>1. 想感謝誰？</h2>
+      <p class="hint">選一位；寫完送出後可以再寫下一位</p>
+      <input class="search" id="search" placeholder="🔍 搜尋名字…" autocomplete="off">
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. 寫下你的感謝</h2>
+      <p class="hint">隨性寫就好，沒有標準答案 😄<br>
+        可以很具體（哪件事、哪個時刻幫到你），也可以很 random（謝謝你的零食、謝謝你每天的早安、謝謝你笑點很低）</p>
+      <div class="to" id="to">← 先選一位</div>
+      <textarea id="msg" maxlength="300" placeholder="謝謝你… 一句話、一個 emoji 都可以 🙌" disabled></textarea>
+      <div class="count" id="count">0/300</div>
+    </div>
+
+    <div class="card">
+      <h2>3. 署名 <span class="optional">選填</span></h2>
+      <p class="hint">不填就是<b>完全匿名</b>，不會記錄你是誰</p>
+      <input class="sign" id="sign" maxlength="40" placeholder="想讓對方知道是你，可以寫名字（可留空）" autocomplete="off">
+      <div class="sign-note">⚠️ 如果填了，<b>對方會看到你的名字</b>；不想被知道就留空。</div>
+    </div>
+
+    <button class="btn" id="submit" disabled>送出感謝 💌</button>
+    <div class="anon">🔒 系統不會記錄你的 Email 或任何身分資訊</div>
+  </section>
+
+  <section id="view-done" class="hidden">
+    <div class="card done">
+      <div class="big">💌</div>
+      <h2 style="font-size:22px" id="done-title">收到了，謝謝你！</h2>
+      <p class="hint" style="margin-top:8px" id="done-sub">你的感謝會在晚宴上傳達 💌</p>
+      <button class="btn" id="again">再寫一則給其他人 ✍️</button>
+      <button class="btn ghost" id="finish">先這樣，謝謝</button>
+    </div>
+  </section>
+
+  <section id="view-bye" class="hidden">
+    <div class="card done">
+      <div class="big">🥂</div>
+      <h2 style="font-size:22px">謝謝你的每一則感謝</h2>
+      <p class="hint" style="margin-top:8px">晚宴見！想到其他人隨時可以回來再寫</p>
+      <button class="btn ghost" id="back">回到表單</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CONFIG ===================== */
+// 部署 Apps Script 後，把 Web App URL 貼在這裡（.../exec）。留空 = mock 模式
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbyAmtQYvCX4iwEg_6mfWZQeSrgwY0dHQ9cT2UO9ZDkfgtPqB44N6Pul28xdHEQ0HP8bZQ/exec";
+
+// 名單只放名字；分組只為了好找人。必須與 apps-script/Code.gs 的 NAMES 一致
+const GROUPS = [
+  ["TW GS",          ["Paloma"]],
+  ["PMO",            ["Crystal","Deanna","Felix","Maggie","Olivia"]],
+  ["BD & US DSR",    ["Albert","Chien","Davy","Dennis","Hans","Jamie","Jessica","Phoebe","Raul","Sannie","Sophia","Vita"]],
+  ["ESM",            ["Chloe","David","James","Jero","Sandy C.","Shin","Tobin","Ya-Chi"]],
+  ["NSR Expansion",  ["Eddie","Jenny","Jerry","Polly","Shelly"]],
+  ["Seller Success", ["Bill","Claire","Elma","Ivory","Kevin","Moz","Sandy T."]],
+  ["Marketing",      ["Emily","Kim","Leslie","Ricky","Sylvia"]],
+];
+const MAX_LEN = 300;
+
+/* ===================== STORE ===================== */
+const store = {
+  async add({to, msg, from}){
+    if(!ENDPOINT){ // mock
+      const k = "offsite_thanks_mock", all = JSON.parse(localStorage.getItem(k) || "[]");
+      all.push({ts:new Date().toISOString(), to, msg, from}); localStorage.setItem(k, JSON.stringify(all)); return;
+    }
+    // text/plain 避免 CORS preflight；no-cors 讀不到回應，網路錯誤才會 throw
+    await fetch(ENDPOINT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({to, msg, from})});
+  }
+};
+const MINE = "offsite_thanks_mine"; // 只存在填寫人自己的瀏覽器
+const mine = { get(){ return JSON.parse(localStorage.getItem(MINE) || "[]"); },
+               add(n){ const m = this.get(); m.push(n); localStorage.setItem(MINE, JSON.stringify(m)); } };
+
+/* ===================== UI ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = t => { const el=$("toast"); el.textContent=t; el.style.display="block"; setTimeout(()=>el.style.display="none",2200); };
+const show = id => ["view-form","view-done","view-bye"].forEach(v => $(v).classList.toggle("hidden", v!==id));
+let target = null;
+
+function renderChips(){
+  const q = $("search").value.trim().toLowerCase();
+  const done = new Set(mine.get());
+  $("chips").innerHTML = GROUPS.map(([g, names]) => {
+    const hit = names.filter(n => !q || n.toLowerCase().includes(q) || g.toLowerCase().includes(q));
+    if(!hit.length) return "";
+    return `<div class="grp">${esc(g)}</div>` + hit.map(n =>
+      `<div class="chip ${n===target?"on":""} ${done.has(n)?"done":""}" data-n="${esc(n)}">${esc(n)}</div>`).join("");
+  }).join("") || `<div class="empty">找不到</div>`;
+}
+function renderTally(){
+  const n = mine.get().length;
+  $("tally").classList.toggle("hidden", n === 0);
+  $("tally").textContent = `你已經送出 ${n} 則感謝 🎉 再想想還有誰？`;
+}
+function renderTarget(){
+  $("to").innerHTML = target ? `給 <b>${esc(target)}</b>` : "← 先選一位";
+  $("msg").disabled = !target;
+  updateBtn();
+}
+function updateBtn(){
+  $("submit").disabled = !(target && $("msg").value.trim().length >= 2);
+  $("count").textContent = `${$("msg").value.length}/${MAX_LEN}`;
+}
+function resetForm(){
+  target = null; $("msg").value = ""; $("sign").value = ""; $("search").value = "";
+  renderChips(); renderTarget(); renderTally();
+}
+
+$("search").addEventListener("input", renderChips);
+$("chips").addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if(!c) return;
+  target = c.dataset.n === target ? null : c.dataset.n;
+  renderChips(); renderTarget();
+  if(target) $("msg").focus();
+});
+$("msg").addEventListener("input", updateBtn);
+$("submit").addEventListener("click", async () => {
+  $("submit").disabled = true; $("submit").textContent = "送出中…";
+  const to = target;
+  try{
+    await store.add({to, msg: $("msg").value.trim(), from: $("sign").value.trim()});
+    mine.add(to);
+    const n = mine.get().length;
+    $("done-title").textContent = n === 1 ? "收到了，謝謝你！" : `第 ${n} 則感謝收到了！`;
+    $("done-sub").textContent = `你對 ${to} 的感謝會在晚宴上傳達 💌`;
+    resetForm(); show("view-done"); window.scrollTo(0,0);
+  }catch(err){ toast("送出失敗，請檢查網路後再試一次"); updateBtn(); }
+  $("submit").textContent = "送出感謝 💌";
+});
+$("again").addEventListener("click", () => { show("view-form"); window.scrollTo(0,0); });
+$("finish").addEventListener("click", () => show("view-bye"));
+$("back").addEventListener("click", () => show("view-form"));
+
+$("mock").classList.toggle("hidden", !!ENDPOINT);
+resetForm();
+</script>
+</body>
+</html>
